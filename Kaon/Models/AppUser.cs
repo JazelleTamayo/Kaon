@@ -29,6 +29,9 @@ public class AppUser
     // The Kaon team can turn an account off
     public bool IsActive { get; set; } = true;
 
+    // When the account was made (Module 13: sign-ups during the pilot). Accounts made before this was added show 0001-01-01.
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
     // The one carinderia this account belongs to. An owner runs it; a customer signed up at it
     // (each carinderia has its own customers). Kaon admins belong to none.
     public int? StoreId { get; set; }

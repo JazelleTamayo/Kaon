@@ -1,0 +1,136 @@
+@model PilotVm
+@{
+    ViewData["Title"] = "Pilot numbers · " + Model.Store.Name;
+    ViewData["Wide"] = true;
+    var m = Model;
+    var fb = m.Feedback;
+    var today = DateTime.Today;
+    string Pct(double? v) => v == null ? "-" : Math.Round(v.Value) + "%";
+    string Wk(int total) => m.PerWeek(total).ToString("0.#");
+
+    // Met / Not met / not enough answers yet
+    (string Text, string Css) Verdict(double? value, double target) =>
+        value == null ? ("No data yet", "chip-soldout") : value >= target ? ("Met", "chip-ready") : ("Not met", "chip-cancelled");
+}
+
+<a class="back-link no-print" href="@Url.Action("Store", new { id = m.Store.Id })">&larr; @m.Store.Name</a>
+
+<section class="ob-hero admin no-print">
+    <div class="o-hero-bg" aria-hidden="true"></div>
+    <header class="ob-bar">
+        <div class="ob-id">
+            <h1>Pilot numbers</h1>
+            <span class="ob-sub">@m.Store.Name · @m.From.ToString("MMM d") to @m.To.ToString("MMM d, yyyy") (@m.Days day@(m.Days == 1 ? "" : "s"))</span>
+        </div>
+    </header>
+</section>
+
+<form method="get" class="period-bar no-print" aria-label="Choose the pilot dates">
+    <div class="range">
+        <label class="range-field"><span>First day</span>
+            <input class="input" type="date" name="from" value="@m.From.ToString("yyyy-MM-dd")" max="@today.ToString("yyyy-MM-dd")" required />
+        </label>
+        <label class="range-field"><span>Last day</span>
+            <input class="input" type="date" name="to" value="@m.To.ToString("yyyy-MM-dd")" max="@today.ToString("yyyy-MM-dd")" required />
+        </label>
+        <button class="btn btn-sm" style="margin:0">Apply</button>
+    </div>
+    <a class="btn btn-sm btn-outline" style="margin:0" href="@Url.Action("Pilot", new { id = m.Store.Id, from = m.From.ToString("yyyy-MM-dd"), to = m.To.ToString("yyyy-MM-dd"), csv = true })">Download daily log (CSV)</a>
+</form>
+
+<p class="muted" style="margin:0 0 14px;font-size:.88rem">Counts only, straight from Kaon. Cancelled orders are left out. Use these with the Google Form answers (Form A) and the owner interviews (Forms B1 and B3).</p>
+
+<h2 class="section">Customers</h2>
+<div class="pilot-grid">
+    @{ var c1 = Verdict(m.PreOrderPercent, PilotVm.PreOrderTarget); }
+    <div class="card pilot-kpi">
+        <div class="pilot-head"><span class="pilot-tag">C1</span><strong>Ordering ahead instead of walking in</strong><span class="chip chip-sm @c1.Css">@c1.Text</span></div>
+        <div class="pilot-big">@Pct(m.PreOrderPercent)</div>
+        <p class="pilot-calc">@m.SignUpsWhoOrdered of @m.SignUps new customer@(m.SignUps == 1 ? "" : "s") placed 1 or more orders · target @PilotVm.PreOrderTarget%</p>
+        <ul class="scan-sources">
+            <li><span>Signed up after scanning the QR code</span><strong>@m.SignUpsAfterQr</strong></li>
+            <li><span>Average time saved per order (in-app survey, @fb.TimeAnswers answer@(fb.TimeAnswers == 1 ? "" : "s"))</span><strong>@(fb.AverageMinutesSaved == null ? "-" : fb.AverageMinutesSaved.Value.ToString("0.#") + " min")</strong></li>
+        </ul>
+    </div>
+
+    @{ var c2a = Verdict(m.DeliveryPercent, PilotVm.DeliveryTarget); var c2b = Verdict(fb.FeeGoodPercent, FeedbackStats.FeeTargetPercent); }
+    <div class="card pilot-kpi">
+        <div class="pilot-head"><span class="pilot-tag">C2</span><strong>Fixed-fee delivery</strong></div>
+        <div class="pilot-pair">
+            <div>
+                <div class="pilot-big">@Pct(m.DeliveryPercent)</div>
+                <p class="pilot-calc">@m.Delivery of @m.Orders orders by delivery · target @PilotVm.DeliveryTarget% <span class="chip chip-sm @c2a.Css">@c2a.Text</span></p>
+            </div>
+            <div>
+                <div class="pilot-big">@Pct(fb.FeeGoodPercent)</div>
+                <p class="pilot-calc">@fb.FeeGood of @fb.FeeAnswers rate the ₱@m.Store.DeliveryFee.ToString("N0") fee 4 or 5 · target @FeedbackStats.FeeTargetPercent% <span class="chip chip-sm @c2b.Css">@c2b.Text</span></p>
+            </div>
+        </div>
+    </div>
+
+    @{ var c3 = Verdict(m.RepeatPercent, PilotVm.RepeatTarget); }
+    <div class="card pilot-kpi">
+        <div class="pilot-head"><span class="pilot-tag">C3</span><strong>Ordering again</strong><span class="chip chip-sm @c3.Css">@c3.Text</span></div>
+        <div class="pilot-big">@Pct(m.RepeatPercent)</div>
+        <p class="pilot-calc">@m.RepeatCustomers of @m.Customers customer@(m.Customers == 1 ? "" : "s") who ordered placed 2 or more orders · target @PilotVm.RepeatTarget%</p>
+        <ul class="scan-sources">
+            <li><span>Average rating (in-app survey, @fb.Responses answer@(fb.Responses == 1 ? "" : "s"))</span><strong>@(fb.AverageRating == null ? "-" : fb.AverageRating.Value.ToString("0.0") + " / 5")</strong></li>
+        </ul>
+    </div>
+</div>
+
+<h2 class="section">Owner</h2>
+<div class="card">
+    <p class="muted" style="margin-top:0;font-size:.88rem">From the owner's log on the Feedback page. Compare the weekly numbers with the "before Kaon" answers in Form B1.</p>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Problem</th><th>Objective</th><th class="num">In the pilot</th><th class="num">Per week</th></tr></thead>
+            <tbody>
+                <tr><td>Mixed up or wrong</td><td>O1</td><td class="num">@m.MixedUp</td><td class="num">@Wk(m.MixedUp)</td></tr>
+                <tr><td>Missed or late</td><td>O2</td><td class="num">@m.MissedOrLate</td><td class="num">@Wk(m.MissedOrLate)</td></tr>
+                <tr><td>Pickup/delivery mixed up</td><td>O3</td><td class="num">@m.WrongType</td><td class="num">@Wk(m.WrongType)</td></tr>
+                <tr><td>Other</td><td></td><td class="num">@m.OtherProblems</td><td class="num">@Wk(m.OtherProblems)</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <ul class="scan-sources">
+        <li><span>Problems a week before Kaon (owner's answer in the app, all kinds)</span><strong>@(m.ProblemsPerWeekBefore?.ToString() ?? "-")</strong></li>
+        <li><span>Owner: keeping pickup and delivery apart helps (latest answer)</span><strong>@(fb.SeparationRating == null ? "-" : fb.SeparationRating + " / 5")</strong></li>
+    </ul>
+</div>
+
+<h2 class="section">Daily order log (Form B2)</h2>
+<div class="card">
+    <div class="table-wrap">
+        <table class="table pilot-daily">
+            <thead>
+                <tr>
+                    <th>Day</th><th>Date</th><th class="num">Total</th><th class="num">Pickup</th><th class="num">Delivery</th><th class="num">Completed</th>
+                    <th class="num">Sign-ups</th><th class="num">Mixed up (O1)</th><th class="num">Missed or late (O2)</th><th class="num">Pickup/delivery (O3)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ var n = 1; }
+                @foreach (var d in m.Daily)
+                {
+                    <tr>
+                        <td>@(n++)</td><td>@d.Date.ToString("ddd, MMM d")</td>
+                        <td class="num">@d.Total</td><td class="num">@d.Pickup</td><td class="num">@d.Delivery</td><td class="num">@d.Completed</td>
+                        <td class="num">@d.SignUps</td><td class="num">@d.MixedUp</td><td class="num">@d.MissedOrLate</td><td class="num">@d.WrongType</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="2">Total</th>
+                    <th class="num">@m.Orders</th><th class="num">@m.Pickup</th><th class="num">@m.Delivery</th><th class="num">@m.Completed</th>
+                    <th class="num">@m.SignUps</th><th class="num">@m.MixedUp</th><th class="num">@m.MissedOrLate</th><th class="num">@m.WrongType</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    @if (m.Cancelled > 0)
+    {
+        <p class="muted" style="margin:10px 0 0;font-size:.85rem">@m.Cancelled cancelled order@(m.Cancelled == 1 ? " is" : "s are") not counted.</p>
+    }
+</div>

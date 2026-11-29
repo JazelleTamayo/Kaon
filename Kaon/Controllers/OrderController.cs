@@ -45,8 +45,8 @@ public class OrderController : Controller
                 OrderId = order.Id,
                 StoreId = order.StoreId,
                 Rating = form.Rating,
-                // The delivery-fee question is only asked for delivery orders
-                FeeReasonable = order.OrderType == OrderType.Delivery ? form.FeeReasonable : null,
+                // Asked of every customer while the carinderia delivers, like the Google Form
+                FeeRating = form.FeeRating,
                 TimeSaved = form.TimeSaved,
                 Comment = string.IsNullOrWhiteSpace(form.Comment) ? null : form.Comment.Trim()
             });

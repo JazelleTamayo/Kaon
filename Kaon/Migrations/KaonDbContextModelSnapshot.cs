@@ -65,6 +65,9 @@ namespace Kaon.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -369,7 +372,7 @@ namespace Kaon.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<bool?>("FeeReasonable")
+                    b.Property<int?>("FeeRating")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("OrderId")

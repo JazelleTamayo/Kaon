@@ -281,6 +281,33 @@ public class AdminController : Controller
         return View(vm);
     }
 
+    // ---------- Module 13: pilot numbers for the validation report (counts only) ----------
+    [HttpGet("admin/carinderia/{id:int}/pilot")]
+    public async Task<IActionResult> Pilot(int id, DateTime? from, DateTime? to, bool csv = false)
+    {
+        var store = await _db.StoreSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        if (store == null) return NotFound();
+
+        // The pilot runs 2 weeks; by default, the last 14 days up to today
+        var end = (to ?? DateTime.Today).Date;
+        var start = (from ?? end.AddDays(-13)).Date;
+        if (start > end) (start, end) = (end, start);
+        if ((end - start).Days > 365) start = end.AddDays(-365);
+
+        var vm = await PilotNumbers.ForStoreAsync(_db, store, start, end);
+        if (!csv) return View(vm);
+
+        // The daily order log (Form B2) as a spreadsheet, to attach as evidence
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("Day,Date,Total orders,Pickup,Delivery,Completed,New customer sign-ups,Mixed-up or wrong (O1),Missed or late (O2),Pickup/delivery mix-ups (O3)");
+        var n = 1;
+        foreach (var d in vm.Daily)
+            sb.AppendLine($"{n++},{d.Date:yyyy-MM-dd},{d.Total},{d.Pickup},{d.Delivery},{d.Completed},{d.SignUps},{d.MixedUp},{d.MissedOrLate},{d.WrongType}");
+        sb.AppendLine($"Total,,{vm.Orders},{vm.Pickup},{vm.Delivery},{vm.Completed},{vm.SignUps},{vm.MixedUp},{vm.MissedOrLate},{vm.WrongType}");
+        var name = $"{store.Slug}-pilot-{start:yyyyMMdd}-{end:yyyyMMdd}.csv";
+        return File(System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray(), "text/csv", name);
+    }
+
     // ---------- Module 12: the Kaon team prints a carinderia's QR materials during onboarding ----------
     [HttpGet("admin/carinderia/{id:int}/qr")]
     public async Task<IActionResult> StoreQr(int id, string? s, bool download = false)
