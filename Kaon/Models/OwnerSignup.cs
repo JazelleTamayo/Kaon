@@ -29,6 +29,10 @@ public class OwnerSignupForm
     [Range(typeof(bool), "true", "true", ErrorMessage = "Please agree to the Privacy Notice.")]
     public bool AcceptPrivacy { get; set; }
 
+    // Module 15: the code of the carinderia that invited this one (optional)
+    [StringLength(12)]
+    public string? ReferralCode { get; set; }
+
     // Hidden field only bots fill in
     public string? Website { get; set; }
 }

@@ -28,6 +28,20 @@ public class PlatformSettings
 
     [StringLength(200)]
     public string? PaymentNote { get; set; }
+
+    // Module 15: free days for an owner whose invited carinderia pays its first month (0 = no reward)
+    [Range(0, 365, ErrorMessage = "Enter 0 to 365 days.")]
+    public int ReferralRewardDays { get; set; } = 30;
+
+    // Module 15: Kaon's own pages, shown at the bottom of every page when set
+    [StringLength(200), Url(ErrorMessage = "Enter the full address, starting with https://")]
+    public string? FacebookUrl { get; set; }
+
+    [StringLength(200), Url(ErrorMessage = "Enter the full address, starting with https://")]
+    public string? InstagramUrl { get; set; }
+
+    [StringLength(200), Url(ErrorMessage = "Enter the full address, starting with https://")]
+    public string? TikTokUrl { get; set; }
 }
 
 public enum SubscriptionStatus
@@ -142,6 +156,15 @@ public static class Billing
         payment.Status = SubscriptionPaymentStatus.Confirmed;
         payment.ReviewedAt = nowUtc;
         sub.PaidUntil = payment.PeriodEnd;
+    }
+
+    // Free days (a referral reward): added to paid time if the owner has paid, otherwise to the free trial
+    public static void AddFreeDays(Subscription sub, int days, DateTime nowUtc)
+    {
+        if (sub.PaidUntil != null && sub.PaidUntil >= sub.TrialEndsAt)
+            sub.PaidUntil = (sub.PaidUntil > nowUtc ? sub.PaidUntil.Value : nowUtc).AddDays(days);
+        else
+            sub.TrialEndsAt = (sub.TrialEndsAt > nowUtc ? sub.TrialEndsAt : nowUtc).AddDays(days);
     }
 
     public static Subscription NewFor(int ownerId, PlatformSettings platform, DateTime nowUtc) => new()

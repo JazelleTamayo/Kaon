@@ -1,4 +1,4 @@
-﻿@using Kaon.Helpers
+@using Kaon.Helpers
 @using System.Security.Claims
 @using Microsoft.EntityFrameworkCore
 @inject Kaon.Data.KaonDbContext Db
@@ -91,6 +91,7 @@
                     <a class="@On(ctrl == "Admin" && (act == "Index" || act == "Store" || act == "CreateOwner"))" asp-controller="Admin" asp-action="Index">Overview</a>
                     <a class="@On(ctrl == "AdminBilling")" asp-controller="AdminBilling" asp-action="Index">Billing</a>
                     <a class="@On(ctrl == "Admin" && act == "Activity")" asp-controller="Admin" asp-action="Activity">Activity</a>
+                    <a class="@On(ctrl == "Admin" && act == "Inquiries")" asp-controller="Admin" asp-action="Inquiries">Inquiries</a>
                 }
                 else if (isOwner)
                 {
@@ -195,7 +196,7 @@
         <div class="app-foot-in">
             <a class="app-foot-brand" href="/" aria-label="Kaon home"><partial name="_Mark" /><span>kaon</span></a>
             <span class="app-foot-tag">Order ahead. Skip the line.</span>
-            <nav class="app-foot-links" aria-label="Footer"><a asp-controller="Home" asp-action="Privacy">Privacy Notice</a></nav>
+            <nav class="app-foot-links" aria-label="Footer"><a asp-controller="Home" asp-action="Privacy">Privacy Notice</a><partial name="_Social" /></nav>
             <span class="app-foot-copy">Team Kaon · 2026</span>
         </div>
     </footer>

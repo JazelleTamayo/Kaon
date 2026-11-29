@@ -21,6 +21,13 @@
     <div class="ob-stat"><span class="n">@Model.PayingCount</span><span class="l">Paying</span></div>
     <div class="ob-stat @(Model.EndedCount > 0 ? "is-alert" : "")"><span class="n">@Model.EndedCount</span><span class="l">Plan ended</span></div>
 </div>
+@{ var gr = Model.Growth; }
+<div class="ob-stats" role="group" aria-label="Website and referrals">
+    <div class="ob-stat"><span class="n">@gr.VisitsThisMonth</span><span class="l">Landing page visits this month (target @GrowthStats.VisitTargetLow to @GrowthStats.VisitTargetHigh)</span></div>
+    <div class="ob-stat"><span class="n">@gr.SignUpPageVisitsThisMonth</span><span class="l">Owner sign-up page visits this month</span></div>
+    <div class="ob-stat"><span class="n">@gr.Referrals</span><span class="l">Carinderias that joined by invite (target 1 to 2)</span></div>
+    <a class="ob-stat @(gr.OpenInquiries > 0 ? "is-alert" : "")" asp-action="Inquiries" style="text-decoration:none;color:inherit"><span class="n">@gr.OpenInquiries</span><span class="l">Questions waiting for a reply</span></a>
+</div>
 
 @if (!Model.Stores.Any())
 {

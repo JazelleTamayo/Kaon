@@ -1,0 +1,17 @@
+@inject Kaon.Data.KaonDbContext Db
+@using Microsoft.EntityFrameworkCore
+@* Module 15: Kaon's own Facebook, Instagram and TikTok pages, set by the Kaon admin in Billing settings *@
+@{
+    var p = await Db.PlatformSettings.AsNoTracking().FirstOrDefaultAsync();
+    var links = new List<(string Name, string? Url)> { ("Facebook", p?.FacebookUrl), ("Instagram", p?.InstagramUrl), ("TikTok", p?.TikTokUrl) }
+        .Where(l => !string.IsNullOrWhiteSpace(l.Url) && (l.Url!.StartsWith("https://") || l.Url.StartsWith("http://"))).ToList();
+}
+@if (links.Any())
+{
+    <span class="social-links" aria-label="Follow Kaon">
+        @foreach (var (name, url) in links)
+        {
+            <a href="@url" target="_blank" rel="noopener noreferrer">@name</a>
+        }
+    </span>
+}

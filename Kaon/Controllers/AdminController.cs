@@ -43,6 +43,7 @@ public class AdminController : Controller
         var stats = await StatsAsync(stores);
         return View(new AdminDashVm
         {
+            Growth = await Visits.StatsAsync(_db),
             Owners = await _db.Users.AsNoTracking().Where(u => u.Role == "Owner").OrderBy(u => u.FullName).ToListAsync(),
             EndedCount = stats.Values.Count(x => x.Plan == "Ended"),
             Stores = stores,
@@ -275,10 +276,50 @@ public class AdminController : Controller
             Stats = (await StatsAsync(new List<StoreSettings> { store }))[id],
             Activity = await _db.ActivityLogs.AsNoTracking().Where(a => a.StoreId == id).OrderByDescending(a => a.At).Take(10).ToListAsync(),
             Qr = await QrCodes.StatsAsync(_db, id),
-            Feedback = await FeedbackNumbers.ForStoreAsync(_db, id)
+            Feedback = await FeedbackNumbers.ForStoreAsync(_db, id),
+            ReferredBy = store.ReferredByStoreId == null ? null
+                : await _db.StoreSettings.AsNoTracking().Where(s => s.Id == store.ReferredByStoreId).Select(s => s.Name).FirstOrDefaultAsync(),
+            Referred = await _db.StoreSettings.AsNoTracking().Where(s => s.ReferredByStoreId == id).OrderBy(s => s.Name).Select(s => s.Name).ToListAsync()
         };
         ViewBag.Series = MenuSeries.All;
         return View(vm);
+    }
+
+    // ---------- Module 15: questions sent from the landing page ----------
+    [HttpGet("admin/inquiries")]
+    public async Task<IActionResult> Inquiries(bool all = false)
+    {
+        ViewBag.All = all;
+        var q = _db.Inquiries.AsNoTracking().AsQueryable();
+        if (!all) q = q.Where(i => i.DoneAt == null);
+        return View(await q.OrderByDescending(i => i.CreatedAt).Take(200).ToListAsync());
+    }
+
+    [HttpPost("admin/inquiries/{id:int}/done"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> InquiryDone(int id)
+    {
+        var i = await _db.Inquiries.FirstOrDefaultAsync(x => x.Id == id);
+        if (i != null)
+        {
+            i.DoneAt = i.DoneAt == null ? DateTime.Now : null;
+            await _db.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Inquiries));
+    }
+
+    // The person asked us to delete their message (Data Privacy Act), or it is spam
+    [HttpPost("admin/inquiries/{id:int}/delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> InquiryDelete(int id)
+    {
+        var i = await _db.Inquiries.FirstOrDefaultAsync(x => x.Id == id);
+        if (i != null)
+        {
+            _db.Inquiries.Remove(i);
+            AdminLog.Add(_db, User, "Deleted a question from the landing page");
+            await _db.SaveChangesAsync();
+            TempData["Saved"] = "Deleted.";
+        }
+        return RedirectToAction(nameof(Inquiries));
     }
 
     // ---------- Module 13: pilot numbers for the validation report (counts only) ----------

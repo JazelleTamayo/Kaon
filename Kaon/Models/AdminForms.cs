@@ -57,6 +57,9 @@ public class CreateOwnerForm
 
 public class AdminDashVm
 {
+    // Module 15: landing page visits, referrals and questions
+    public GrowthStats Growth { get; set; } = new();
+
     public List<AppUser> Owners { get; set; } = new();
 
     // Business numbers for the Kaon team (no customers, no orders)

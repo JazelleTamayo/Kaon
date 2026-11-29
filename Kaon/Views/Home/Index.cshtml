@@ -1,3 +1,4 @@
+@model InquiryForm
 @{
     Layout = "_Landing";
     ViewData["Title"] = "Kaon";
@@ -216,6 +217,59 @@
         </div>
     </section>
 
+    <!-- Module 15: questions from residents and owners who are not ready to sign up -->
+    <section id="ask" class="sec ask-sec">
+        <div class="wrap ask-in">
+            <div>
+                <span class="eyebrow">Ask us</span>
+                <h2>Want Kaon at your favorite carinderia?</h2>
+                <p class="ask-lead">Tell us which carinderia you order from, or ask us anything about Kaon. The Kaon team will message you back.</p>
+            </div>
+            @if (TempData["AskSaved"] != null)
+            {
+                <div class="ask-card ask-done" role="status">
+                    <strong>Thank you! We got your message.</strong>
+                    <p>The Kaon team will reply soon by text or email.</p>
+                </div>
+            }
+            else
+            {
+                <form asp-controller="Home" asp-action="Ask" method="post" class="ask-card" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="ask-error"></div>
+                    <fieldset class="ask-kind">
+                        <legend>I am a</legend>
+                        <label><input type="radio" name="Kind" value="resident" checked="@(Model.Kind != "owner")" /> <span>Resident or customer</span></label>
+                        <label><input type="radio" name="Kind" value="owner" checked="@(Model.Kind == "owner")" /> <span>Carinderia owner</span></label>
+                    </fieldset>
+                    <div class="ask-grid">
+                        <label>Your name
+                            <input asp-for="Name" autocomplete="name" />
+                            <span class="ask-field-error" asp-validation-for="Name"></span>
+                        </label>
+                        <label>Mobile number or email
+                            <input asp-for="Contact" autocomplete="tel" placeholder="09XX XXX XXXX" />
+                            <span class="ask-field-error" asp-validation-for="Contact"></span>
+                        </label>
+                    </div>
+                    <label>Carinderia name and area (optional)
+                        <input asp-for="Carinderia" placeholder="e.g. Aling Nena's, Brgy. San Roque" />
+                    </label>
+                    <label>Message (optional)
+                        <textarea asp-for="Message" rows="3" maxlength="500"></textarea>
+                        <span class="ask-field-error" asp-validation-for="Message"></span>
+                    </label>
+                    <input type="text" name="Website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                    <label class="ask-consent">
+                        <input type="checkbox" name="AcceptPrivacy" value="true" checked="@Model.AcceptPrivacy" />
+                        <span>I agree that Kaon may use these details to reply to me, as described in the <a asp-controller="Home" asp-action="Privacy">Privacy Notice</a>.</span>
+                    </label>
+                    <span class="ask-field-error" asp-validation-for="AcceptPrivacy"></span>
+                    <button class="lp-btn">Send</button>
+                </form>
+            }
+        </div>
+    </section>
+
     <!-- Final call to action -->
     <section class="final">
         <div class="wrap final-in">
@@ -237,10 +291,14 @@
             <a href="/#how">How it works</a>
             <a href="/#pricing">Pricing</a>
             <a href="/#faq">FAQ</a>
+            <a href="/#ask">Ask us</a>
             <a asp-controller="Account" asp-action="Login">Owner log in</a>
             <a asp-controller="Home" asp-action="Privacy">Privacy Notice</a>
         </nav>
-        <span class="foot-copy">Team Kaon · IT-FRELEAN · 2026</span>
+        <div class="foot-side">
+            <partial name="_Social" />
+            <span class="foot-copy">Team Kaon · IT-FRELEAN · 2026</span>
+        </div>
     </div>
 </footer>
 
@@ -248,7 +306,7 @@
     // Highlight the nav link of the section you are looking at
     (function () {
         var map = [
-            ['top', 'top'], ['features', 'features'], ['preview', 'features'], ['how', 'how'], ['pricing', 'pricing'], ['faq', 'faq']
+            ['top', 'top'], ['features', 'features'], ['preview', 'features'], ['how', 'how'], ['pricing', 'pricing'], ['faq', 'faq'], ['ask', 'faq']
         ];
         var links = {};
         document.querySelectorAll('.lp-links a[data-spy]').forEach(function (a) { links[a.dataset.spy] = a; });

@@ -17,6 +17,10 @@ public class StoreStats
 
 public class StoreDetailVm
 {
+    // Module 15: who invited this carinderia, and who it invited
+    public string? ReferredBy { get; set; }
+    public List<string> Referred { get; set; } = new();
+
     public StoreSettings Store { get; set; } = new();
     public string Link { get; set; } = "";
     public List<AppUser> Owners { get; set; } = new();

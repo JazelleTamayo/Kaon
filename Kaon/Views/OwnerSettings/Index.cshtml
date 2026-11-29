@@ -1,9 +1,10 @@
-﻿@model StoreSettings
+@model StoreSettings
 @{
     ViewData["Title"] = "Store setup";
     ViewData["Wide"] = true;
     var myLink = Url.Action("Landing", "Store", new { slug = Model.Slug }, Context.Request.Scheme);
     var qr = ViewBag.Qr as QrStats ?? new QrStats();
+    var invite = ViewBag.Referral as ReferralPanel;
     var riders = ViewBag.Riders as List<Rider> ?? new List<Rider>();
     var hasBank = !string.IsNullOrWhiteSpace(Model.BankName) || !string.IsNullOrWhiteSpace(Model.BankAccountNumber) || !string.IsNullOrWhiteSpace(Model.BankAccountName);
 }
@@ -90,6 +91,42 @@
             </div>
         </div>
     </div>
+
+    @if (invite != null)
+    {
+        <h2 class="section" id="invite">Invite another carinderia</h2>
+        <div class="card invite-card">
+            <div>
+                <p style="margin-top:0">Know another carinderia owner? Send them your invite link.
+                    @if (invite.RewardDays > 0)
+                    {
+                        <strong>When they pay their first month, you get @invite.RewardDays free days.</strong>
+                    }
+                </p>
+                <div class="link-pill">
+                    <span class="link-text">@invite.Link</span>
+                    <button type="button" class="copy-btn" data-copy="@invite.Link">Copy</button>
+                </div>
+                <p class="hint">Or tell them your invite code when they sign up: <strong class="invite-code">@invite.Code</strong></p>
+            </div>
+            <div>
+                @if (invite.Referred.Any())
+                {
+                    <ul class="scan-sources" style="margin-top:0">
+                        @foreach (var (name, joined, rewarded) in invite.Referred)
+                        {
+                            <li><span>@name <span class="muted">· joined @(joined == DateTime.MinValue ? "" : joined.ToString("MMM d"))</span></span>
+                                <span class="chip chip-sm @(rewarded ? "chip-ready" : "chip-soldout")">@(rewarded ? "Free days given" : "Waiting for first payment")</span></li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="muted" style="margin:0">No carinderia has joined with your code yet.</p>
+                }
+            </div>
+        </div>
+    }
 </section>
 
 <form asp-action="Index" method="post" enctype="multipart/form-data" id="storeForm">
