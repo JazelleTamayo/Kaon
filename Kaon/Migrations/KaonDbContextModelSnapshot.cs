@@ -189,6 +189,48 @@ namespace Kaon.Migrations
                     b.ToTable("DailyMenuEntries");
                 });
 
+            modelBuilder.Entity("Kaon.Models.Inquiry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Carinderia")
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Contact")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DoneAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("Inquiries");
+                });
+
             modelBuilder.Entity("Kaon.Models.ItemOption", b =>
                 {
                     b.Property<int>("Id")
@@ -496,6 +538,27 @@ namespace Kaon.Migrations
                     b.ToTable("OwnerSurveys");
                 });
 
+            modelBuilder.Entity("Kaon.Models.PageVisit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Page")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Page", "At");
+
+                    b.ToTable("PageVisits");
+                });
+
             modelBuilder.Entity("Kaon.Models.PasswordToken", b =>
                 {
                     b.Property<int>("Id")
@@ -540,6 +603,10 @@ namespace Kaon.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("FacebookUrl")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("GCashName")
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
@@ -548,10 +615,21 @@ namespace Kaon.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("InstagramUrl")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("MonthlyFee")
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<string>("PaymentNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ReferralRewardDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TikTokUrl")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
@@ -706,6 +784,19 @@ namespace Kaon.Migrations
                     b.Property<bool>("PickupEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ReferralCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReferralRewardedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReferredAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ReferredByStoreId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -721,6 +812,11 @@ namespace Kaon.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ReferralCode")
+                        .IsUnique();
+
+                    b.HasIndex("ReferredByStoreId");
 
                     b.HasIndex("Slug")
                         .IsUnique();

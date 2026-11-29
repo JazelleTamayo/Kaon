@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Kaon.Models;
@@ -73,6 +73,15 @@ public class StoreSettings
     // The Kaon team can pause a carinderia (for example, an unpaid account or a request to close).
     // Customers see it as not taking orders. The owner can still log in.
     public bool SuspendedByAdmin { get; set; }
+
+    // Module 15: this carinderia's referral code (made the first time the owner opens "Invite another carinderia")
+    [StringLength(10)]
+    public string? ReferralCode { get; set; }
+
+    // The carinderia whose code was used when this one signed up, and when the inviter got its free days
+    public int? ReferredByStoreId { get; set; }
+    public DateTime? ReferredAt { get; set; }
+    public DateTime? ReferralRewardedAt { get; set; }
 
     // Every morning the dishes of the last open day are posted again, so the owner does not have to
     public bool AutoCopyMenu { get; set; } = true;

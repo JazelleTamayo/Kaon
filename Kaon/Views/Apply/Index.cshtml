@@ -13,6 +13,10 @@
 
 <form asp-action="Index" method="post" class="auth-form" novalidate>
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+    @if (ViewBag.InvitedBy is string invitedBy)
+    {
+        <p class="invite-note">Invited by <strong>@invitedBy</strong>. Welcome!</p>
+    }
 
     <div class="fld">
         <label class="fld-label" asp-for="CarinderiaName">Carinderia name</label>
@@ -35,6 +39,11 @@
         <label class="fld-label" asp-for="Email">Email (you log in with this)</label>
         <div class="fld-box"><input class="fld-input" asp-for="Email" type="email" autocomplete="email" /></div>
         <span class="error" asp-validation-for="Email"></span>
+    </div>
+    <div class="fld">
+        <label class="fld-label" asp-for="ReferralCode">Invite code (optional)</label>
+        <div class="fld-box"><input class="fld-input" asp-for="ReferralCode" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="From another carinderia owner" /></div>
+        <span class="error" asp-validation-for="ReferralCode"></span>
     </div>
     <div class="auth-grid">
         <div class="fld">

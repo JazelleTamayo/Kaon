@@ -106,3 +106,6 @@
 .auth-form .btn { margin-top: 22px; padding: 12px 20px; font-size: .95rem; border-radius: 12px; }
 .auth-form .check { margin-top: 16px; font-size: .88rem; }
 .forgot { margin-top: 8px; }
+
+/* Module 15: invited by another carinderia */
+.invite-note { background: #fff1e2; border: 1px solid #f6c9a4; border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; font-size: .9rem; }

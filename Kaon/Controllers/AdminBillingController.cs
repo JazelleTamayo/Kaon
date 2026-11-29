@@ -79,7 +79,11 @@ public class AdminBillingController : Controller
         s.GCashName = form.GCashName?.Trim();
         s.GCashNumber = form.GCashNumber?.Trim();
         s.PaymentNote = form.PaymentNote?.Trim();
-        AdminLog.Add(_db, User, "Changed the billing settings (fee, free days or GCash details)");
+        s.ReferralRewardDays = form.ReferralRewardDays;
+        s.FacebookUrl = string.IsNullOrWhiteSpace(form.FacebookUrl) ? null : form.FacebookUrl.Trim();
+        s.InstagramUrl = string.IsNullOrWhiteSpace(form.InstagramUrl) ? null : form.InstagramUrl.Trim();
+        s.TikTokUrl = string.IsNullOrWhiteSpace(form.TikTokUrl) ? null : form.TikTokUrl.Trim();
+        AdminLog.Add(_db, User, "Changed the billing settings (fee, free days, GCash, referral reward or social links)");
         await _db.SaveChangesAsync();
         TempData["Saved"] = "Billing settings saved. The new fee applies to payments sent from now on.";
         return RedirectToAction(nameof(Index));
@@ -93,6 +97,8 @@ public class AdminBillingController : Controller
         {
             Billing.Confirm(p.Subscription!, p, DateTime.UtcNow);
             await SubscriptionStart.SyncCoOwnersAsync(_db, p.Subscription!);
+            var rewarded = await Referrals.RewardAsync(_db, p.Subscription!, DateTime.UtcNow);
+            if (rewarded != null) AdminLog.Add(_db, User, "Referral reward: free days for " + rewarded);
             AdminLog.Add(_db, User, "Confirmed a payment of ₱" + p.Amount.ToString("N0") + " (" + p.Months + " mo)", await StoreOfSubscription(p.Subscription!.OwnerId));
             await _db.SaveChangesAsync();
             await Notify.ToAsync(_email, _log, p.Subscription!.Owner?.Email ?? (await _db.Users.AsNoTracking().Where(u => u.Id == p.Subscription.OwnerId).Select(u => u.Email).FirstAsync()),
@@ -143,6 +149,8 @@ public class AdminBillingController : Controller
         _db.SubscriptionPayments.Add(p);
         Billing.Confirm(sub, p, DateTime.UtcNow);
         await SubscriptionStart.SyncCoOwnersAsync(_db, sub);
+        var rewarded = await Referrals.RewardAsync(_db, sub, DateTime.UtcNow);
+        if (rewarded != null) AdminLog.Add(_db, User, "Referral reward: free days for " + rewarded);
         AdminLog.Add(_db, User, "Recorded a payment in person (" + months + " mo, ₱" + p.Amount.ToString("N0") + ")", await StoreOfSubscription(ownerId));
         await _db.SaveChangesAsync();
         TempData["Saved"] = "Recorded " + months + " month(s) for " + sub.Owner!.FullName + ".";

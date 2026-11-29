@@ -8,8 +8,8 @@
     <div class="o-hero-bg" aria-hidden="true"></div>
     <div class="o-hero-in">
         <span class="o-kicker">Billing</span>
-        <h1>Fee and GCash settings</h1>
-        <p>Owners see these on their Subscription page when they pay.</p>
+        <h1>Fee, GCash and referral settings</h1>
+        <p>Owners see the fee and GCash details on their Subscription page when they pay.</p>
     </div>
 </section>
 
@@ -34,6 +34,24 @@
 
     <label class="label" asp-for="PaymentNote">Note for owners (optional)</label>
     <input class="input" asp-for="PaymentNote" placeholder="For example: Send the exact amount, then upload your screenshot." />
+
+    <h2 class="section">Referrals</h2>
+    <label class="label" asp-for="ReferralRewardDays">Free days for an owner who invites a carinderia</label>
+    <input class="input" asp-for="ReferralRewardDays" type="number" min="0" max="365" inputmode="numeric" />
+    <span class="hint">Given once, when the invited carinderia's first payment is confirmed. Use 0 for no reward.</span>
+    <span class="error" asp-validation-for="ReferralRewardDays"></span>
+
+    <h2 class="section">Kaon's social pages</h2>
+    <p class="hint" style="margin-top:0">Shown at the bottom of every page. Leave empty to hide.</p>
+    <label class="label" asp-for="FacebookUrl">Facebook page</label>
+    <input class="input" asp-for="FacebookUrl" type="url" placeholder="https://www.facebook.com/..." />
+    <span class="error" asp-validation-for="FacebookUrl"></span>
+    <label class="label" asp-for="InstagramUrl">Instagram</label>
+    <input class="input" asp-for="InstagramUrl" type="url" placeholder="https://www.instagram.com/..." />
+    <span class="error" asp-validation-for="InstagramUrl"></span>
+    <label class="label" asp-for="TikTokUrl">TikTok</label>
+    <input class="input" asp-for="TikTokUrl" type="url" placeholder="https://www.tiktok.com/@@..." />
+    <span class="error" asp-validation-for="TikTokUrl"></span>
 
     <div style="height:12px"></div>
     <button class="btn">Save settings</button>

@@ -30,11 +30,21 @@ public class ApplyController : Controller
     }
 
     [HttpGet("/for-carinderias")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery(Name = "ref")] string? referral)
     {
         if (User.Identity?.IsAuthenticated == true && User.IsInRole("Owner")) return RedirectToAction("Index", "Owner");
         ViewBag.Plan = await _db.PlatformSettings.AsNoTracking().FirstOrDefaultAsync() ?? new PlatformSettings();
-        return View(new OwnerSignupForm());
+        await Visits.CountAsync(HttpContext, _db, "for-carinderias");
+
+        // Module 15: opened from another owner's invite link
+        var form = new OwnerSignupForm();
+        var inviter = await Referrals.FindAsync(_db, referral);
+        if (inviter != null)
+        {
+            form.ReferralCode = inviter.ReferralCode;
+            ViewBag.InvitedBy = inviter.Name;
+        }
+        return View(form);
     }
 
     [HttpPost("/for-carinderias"), ValidateAntiForgeryToken]
@@ -61,15 +71,36 @@ public class ApplyController : Controller
             return View(form);
         }
 
+        // Module 15: an invite code is optional, but a code that was typed must be real
+        StoreSettings? inviter = null;
+        if (!string.IsNullOrWhiteSpace(form.ReferralCode))
+        {
+            inviter = await Referrals.FindAsync(_db, form.ReferralCode);
+            if (inviter == null)
+            {
+                ModelState.AddModelError(nameof(form.ReferralCode), "We couldn't find that invite code. Check it, or leave it empty.");
+                return View(form);
+            }
+            ViewBag.InvitedBy = inviter.Name;
+        }
+
         var (store, owner) = await Onboarding.CreateAsync(_db, _hasher, form.CarinderiaName, form.OwnerName, email, form.Phone, form.Password);
         Remember(ip);
+
+        if (inviter != null)
+        {
+            var tracked = await _db.StoreSettings.FirstAsync(s => s.Id == store.Id);
+            tracked.ReferredByStoreId = inviter.Id;
+            tracked.ReferredAt = DateTime.Now;
+            await _db.SaveChangesAsync();
+        }
 
         // Automatic messages (sent only when email is set up)
         var loginUrl = Url.Action("Login", "Account", null, Request.Scheme)!;
         await Notify.ToAsync(_email, _log, owner.Email, "Welcome to Kaon", "Welcome to Kaon",
             store.Name + " is ready. Log in at " + loginUrl + " to add your dishes and share your QR code. Your first month is free.");
         await Notify.AdminsAsync(_db, _email, _log, "A new carinderia joined Kaon", "A new carinderia signed up",
-            store.Name + " (" + owner.FullName + ") created an account.");
+            store.Name + " (" + owner.FullName + ") created an account." + (inviter != null ? " They were invited by " + inviter.Name + "." : ""));
 
         // Signed in straight away: the owner lands in their own dashboard
         await Helpers.SignIn.UserAsync(HttpContext, owner);

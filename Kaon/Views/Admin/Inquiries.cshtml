@@ -1,0 +1,53 @@
+@model List<Inquiry>
+@{
+    ViewData["Title"] = "Inquiries";
+    ViewData["Wide"] = true;
+    var all = (bool)ViewBag.All;
+}
+
+<section class="ob-hero admin no-print">
+    <div class="o-hero-bg" aria-hidden="true"></div>
+    <header class="ob-bar">
+        <div class="ob-id">
+            <h1>Inquiries</h1>
+            <span class="ob-sub">Questions from the "Ask us" form on the home page. Reply by text or email, then mark them done.</span>
+        </div>
+    </header>
+</section>
+
+<div class="seg" role="group" aria-label="Show" style="margin:12px 0 16px">
+    <a class="@(!all ? "on" : "")" asp-action="Inquiries">Waiting for a reply</a>
+    <a class="@(all ? "on" : "")" asp-action="Inquiries" asp-route-all="true">All</a>
+</div>
+
+<div class="card">
+    @if (!Model.Any())
+    {
+        <p class="muted" style="margin:0">@(all ? "No questions yet." : "Nothing waiting. Every question has been answered.")</p>
+    }
+    else
+    {
+        <ul class="inq-list">
+            @foreach (var i in Model)
+            {
+                <li class="@(i.DoneAt != null ? "done" : "")">
+                    <div>
+                        <strong>@i.Name</strong>
+                        <span class="chip chip-sm @(i.Kind == InquiryKinds.Owner ? "chip-ready" : "chip-soldout")">@InquiryKinds.Text(i.Kind)</span>
+                        <div class="muted" style="font-size:.88rem">@i.Contact · @i.CreatedAt.ToString("MMM d, h:mm tt")@(i.Carinderia != null ? " · " + i.Carinderia : "")</div>
+                        @if (!string.IsNullOrEmpty(i.Message)) { <p class="inq-msg">@i.Message</p> }
+                    </div>
+                    <div class="inq-actions">
+                        <form method="post" asp-action="InquiryDone" asp-route-id="@i.Id">
+                            <button class="btn btn-sm @(i.DoneAt == null ? "" : "btn-outline")" style="margin:0">@(i.DoneAt == null ? "Mark done" : "Not done")</button>
+                        </form>
+                        <form method="post" asp-action="InquiryDelete" asp-route-id="@i.Id" onsubmit="return confirm('Delete this message for good?')">
+                            <button class="btn-ghost" title="Delete (spam, or the person asked us to)">Delete</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+<p class="muted" style="font-size:.85rem">Delete a message when the person asks us to (Data Privacy Act), or when it is spam.</p>
