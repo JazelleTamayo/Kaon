@@ -19,7 +19,7 @@
 
 <div class="ob-stats" role="group" aria-label="Feedback at a glance">
     <div class="ob-stat"><span class="n">@(s.AverageRating == null ? "-" : s.AverageRating.Value.ToString("0.0") + " ★")</span><span class="l">Average rating · @s.Responses answer@(s.Responses == 1 ? "" : "s")</span></div>
-    <div class="ob-stat"><span class="n">@Pct(s.FeeYesPercent)</span><span class="l">say the ₱@Model.DeliveryFee.ToString("N0") delivery fee is fair</span></div>
+    <div class="ob-stat"><span class="n">@Pct(s.FeeGoodPercent)</span><span class="l">rate the ₱@Model.DeliveryFee.ToString("N0") delivery fee 4 or 5 out of 5</span></div>
     <div class="ob-stat"><span class="n">@(s.AverageMinutesSaved == null ? "-" : "~" + Math.Round(s.AverageMinutesSaved.Value) + " min")</span><span class="l">waiting time saved per order</span></div>
     <div class="ob-stat @(s.ProblemsLast7Days > 0 ? "is-alert" : "")"><span class="n">@s.ProblemsLast7Days</span><span class="l">orders that went wrong this week</span></div>
 </div>
@@ -52,7 +52,7 @@
                             </div>
                             @if (!string.IsNullOrEmpty(f.Comment)) { <p class="fb-comment">@f.Comment</p> }
                             <div class="fb-tags">
-                                @if (f.FeeReasonable != null) { <span class="chip chip-sm @(f.FeeReasonable == true ? "chip-ready" : "chip-cancelled")">Fee @(f.FeeReasonable == true ? "fair" : "too high")</span> }
+                                @if (f.FeeRating != null) { <span class="chip chip-sm @(f.FeeRating >= 4 ? "chip-ready" : f.FeeRating <= 2 ? "chip-cancelled" : "chip-soldout")">Delivery fee @f.FeeRating/5</span> }
                                 @if (f.TimeSaved != null) { <span class="chip chip-sm chip-soldout">Saved: @TimeSaved.Text(f.TimeSaved).ToLower()</span> }
                             </div>
                         </div>
@@ -93,7 +93,7 @@
             <form asp-action="LogProblem" method="post" class="card">
                 <span class="label" style="margin-top:0">1. What happened?</span>
                 <div class="kind-grid">
-                    @foreach (var k in Enum.GetValues<ProblemKind>())
+                    @foreach (var k in ProblemText.Shown)
                     {
                         <label class="kind-opt">
                             <input type="radio" name="kind" value="@k" required />

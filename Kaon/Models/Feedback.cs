@@ -3,9 +3,10 @@ using System.ComponentModel.DataAnnotations;
 namespace Kaon.Models;
 
 // Module 14: Feedback & Surveys. Collects the validation data the workbook says must be measured:
-//  - customers: is the fixed delivery fee reasonable (target 70% yes), how much waiting time was saved, a rating
-//  - owners: a log of mixed-up, forgotten or late orders (before/after Kaon), and how much the
-//    pickup/delivery separation helps
+//  - customers: how reasonable the fixed delivery fee is, 1 to 5 (target: 70% answer 4 or 5), how much waiting
+//    time was saved, a rating. The choices are the same as the Google Form (Form A, Q9 and Q13) so the answers can be combined.
+//  - owners: a log of mixed-up, missed or late orders and pickup/delivery mix-ups (the columns of the daily
+//    order log, Form B2), and how much the pickup/delivery separation helps
 
 // One per order, given by the customer after the order is completed
 public class OrderFeedback
@@ -18,8 +19,10 @@ public class OrderFeedback
     [Range(1, 5)]
     public int Rating { get; set; }
 
-    // Delivery orders only
-    public bool? FeeReasonable { get; set; }
+    // "Kaon charges a fixed delivery fee. How reasonable is this?" 1 (very unreasonable) to 5 (very reasonable).
+    // Asked when the carinderia delivers (Form A, Q13).
+    [Range(1, 5)]
+    public int? FeeRating { get; set; }
 
     // A choice from TimeSaved.Options (null = not answered)
     public int? TimeSaved { get; set; }
@@ -32,14 +35,14 @@ public class OrderFeedback
 
 public static class TimeSaved
 {
-    // (code, words, minutes used for the average)
-    public static readonly (int Code, string Text, int Minutes)[] Options =
+    // (code, words, minutes used for the average). Same choices and minutes as Form A, Q9.
+    public static readonly (int Code, string Text, double Minutes)[] Options =
     {
-        (0, "No time saved", 0),
-        (1, "Less than 10 minutes", 5),
-        (2, "10 to 20 minutes", 15),
-        (3, "20 to 30 minutes", 25),
-        (4, "More than 30 minutes", 35)
+        (0, "None", 0),
+        (1, "Under 5 minutes", 3),
+        (2, "5–10 minutes", 7.5),
+        (3, "11–20 minutes", 15.5),
+        (4, "Over 20 minutes", 25)
     };
 
     public static string Text(int? code) => Options.FirstOrDefault(o => o.Code == code).Text ?? "";
@@ -50,7 +53,8 @@ public enum ProblemKind
     MixedUp,     // wrong items or given to the wrong person
     Forgotten,   // missed or never made
     Delayed,     // much later than promised
-    Other
+    Other,
+    WrongType    // a delivery order treated as pickup, or the reverse (added later, so it is last)
 }
 
 // The owner writes down an order that went wrong, to compare with how often it happened before Kaon
@@ -95,11 +99,16 @@ public class OwnerSurvey
 
 public static class ProblemText
 {
+    // The order the choices are shown in
+    public static readonly ProblemKind[] Shown =
+        { ProblemKind.MixedUp, ProblemKind.Forgotten, ProblemKind.Delayed, ProblemKind.WrongType, ProblemKind.Other };
+
     public static string Label(ProblemKind k) => k switch
     {
         ProblemKind.MixedUp => "Mixed up",
         ProblemKind.Forgotten => "Forgotten",
         ProblemKind.Delayed => "Late",
+        ProblemKind.WrongType => "Pickup/delivery mixed up",
         _ => "Other"
     };
 
@@ -108,6 +117,7 @@ public static class ProblemText
         ProblemKind.MixedUp => "Wrong food, or given to the wrong person",
         ProblemKind.Forgotten => "Missed, or never made",
         ProblemKind.Delayed => "Much later than promised",
+        ProblemKind.WrongType => "A delivery order treated as pickup, or the reverse",
         _ => "Something else went wrong"
     };
 }
@@ -117,7 +127,8 @@ public class FeedbackForm
     [Range(1, 5, ErrorMessage = "Please choose from 1 to 5 stars.")]
     public int Rating { get; set; }
 
-    public bool? FeeReasonable { get; set; }
+    [Range(1, 5, ErrorMessage = "Please rate the delivery fee from 1 to 5.")]
+    public int? FeeRating { get; set; }
 
     [Range(0, 4)]
     public int? TimeSaved { get; set; }
@@ -132,8 +143,9 @@ public class FeedbackStats
     public int Responses { get; set; }
     public double? AverageRating { get; set; }
     public int FeeAnswers { get; set; }
-    public int FeeYes { get; set; }
-    public double? FeeYesPercent => FeeAnswers == 0 ? null : 100.0 * FeeYes / FeeAnswers;
+    public int FeeGood { get; set; }   // answered 4 or 5
+    public double? FeeGoodPercent => FeeAnswers == 0 ? null : 100.0 * FeeGood / FeeAnswers;
+    public double? AverageFeeRating { get; set; }
     public int TimeAnswers { get; set; }
     public double? AverageMinutesSaved { get; set; }
     public List<(string Text, int Count)> TimeSavedCounts { get; set; } = new();
