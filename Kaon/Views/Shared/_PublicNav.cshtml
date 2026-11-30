@@ -3,6 +3,9 @@
 @inject Kaon.Data.KaonDbContext Db
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
+    // On the sign-up pages the phone shows "Log in" in the top button, because that is the other page
+    var navCtrl = (string?)ViewContext.RouteData.Values["controller"];
+    var onSignUp = (navCtrl == "Apply") || (navCtrl == "Account" && (string?)ViewContext.RouteData.Values["action"] == "Register");
     string? storeName = null;
     if (Context.Session.GetInt32("storeId") is int linkedId)
         storeName = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(
@@ -33,12 +36,14 @@
             else if (storeName != null)
             {
                 <a class="lp-link" asp-controller="Account" asp-action="Login">Log in</a>
-                <a class="lp-btn" asp-controller="Account" asp-action="Register">Sign up</a>
+                <a class="lp-btn @(onSignUp ? "lp-hide-m" : "")" asp-controller="Account" asp-action="Register">Sign up</a>
+                @if (onSignUp) { <a class="lp-btn lp-m-only" asp-controller="Account" asp-action="Login">Log in</a> }
             }
             else
             {
                 <a class="lp-link" asp-controller="Account" asp-action="Login">Log in</a>
-                <a class="lp-btn" asp-controller="Apply" asp-action="Index">Sign up</a>
+                <a class="lp-btn @(onSignUp ? "lp-hide-m" : "")" asp-controller="Apply" asp-action="Index">Sign up</a>
+                @if (onSignUp) { <a class="lp-btn lp-m-only" asp-controller="Account" asp-action="Login">Log in</a> }
             }
         </div>
     </div>

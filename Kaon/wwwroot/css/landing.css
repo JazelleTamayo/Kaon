@@ -147,8 +147,11 @@ a { color: inherit; }
     .sec { padding: 56px 0; }
     .sec-owner { border-radius: 28px; margin: 0 8px; }
 }
+.lp-m-only { display: none; }
 @media (max-width: 480px) {
     .lp-actions .lp-link { display: none; }
+    .lp-hide-m { display: none; }
+    .lp-m-only { display: inline-flex; }
     .lp-btn-lg { width: 100%; }
     .float { display: none; }
     .final-in { border-radius: 28px; }
