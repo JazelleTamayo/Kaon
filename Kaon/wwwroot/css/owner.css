@@ -1525,3 +1525,18 @@ form:has(.adm-form) { max-width: 640px; }
 .inq-list .inq-actions { display: flex; gap: 6px; align-items: start; }
 .inq-list .inq-actions form { margin: 0; }
 .inq-list li.done { opacity: .6; }
+
+/* Phones: grid cards must be allowed to shrink, so long links and buttons never push the page wider than the screen */
+@media (max-width: 760px) {
+    .share-card, .invite-card, .cart-layout, .ob-bar { grid-template-columns: minmax(0, 1fr); }
+    .share-card > *, .invite-card > *, .cart-layout > * { min-width: 0; }
+    .link-pill { max-width: 100%; }
+    .link-pill .copy-btn { flex: 0 0 auto; }
+    .share-info p { max-width: 100%; }
+}
+
+/* Phones: order-page switch tabs share the row and wrap instead of running off the screen */
+@media (max-width: 520px) {
+    .tab-switch { flex-wrap: wrap; gap: 6px; }
+    .tab-switch .tab { flex: 1 1 auto; min-width: 0; justify-content: center; padding: 8px 12px; font-size: .86rem; }
+}
