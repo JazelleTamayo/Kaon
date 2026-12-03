@@ -8,7 +8,13 @@ public static class MenuImageStorage
     public const long MaxBytes = 5 * 1024 * 1024;
     private const string UrlPrefix = "/img/menu/uploads/";
 
+    // Set at start-up (Program.cs). On a real server this is outside wwwroot so a new deployment keeps the photos.
+    public static string? Root { get; set; }
+
     private static string Folder(IWebHostEnvironment env) =>
+        Root ?? Path.Combine(env.WebRootPath, "img", "menu", "uploads");
+
+    private static string LegacyFolder(IWebHostEnvironment env) =>
         Path.Combine(env.WebRootPath, "img", "menu", "uploads");
 
     public static async Task<(string? Url, string? Error)> SaveAsync(IFormFile file, IWebHostEnvironment env)
@@ -34,8 +40,12 @@ public static class MenuImageStorage
     public static void DeleteIfUploaded(IWebHostEnvironment env, string? url)
     {
         if (string.IsNullOrEmpty(url) || !url.StartsWith(UrlPrefix, StringComparison.Ordinal)) return;
-        var path = Path.Combine(Folder(env), Path.GetFileName(url));
-        if (File.Exists(path)) File.Delete(path);
+        var name = Path.GetFileName(url);
+        foreach (var folder in new[] { Folder(env), LegacyFolder(env) })
+        {
+            var path = Path.Combine(folder, name);
+            if (File.Exists(path)) File.Delete(path);
+        }
     }
 
     private static string? Detect(byte[] h, int n)

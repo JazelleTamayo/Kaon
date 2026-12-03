@@ -56,6 +56,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <style>:root { color-scheme: only light; }</style>
     <meta name="theme-color" content="#FFFFFF" />
     <title>@ViewData["Title"] - Kaon</title>
     <link rel="icon" type="image/svg+xml" href="~/img/logo-icon.svg" />
@@ -241,6 +243,7 @@
         <script src="~/js/tracker.js" asp-append-version="true"></script>
     }
     @if (isAdmin) { <partial name="_InviteModal" /> }
+    <script src="~/js/img-fallback.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

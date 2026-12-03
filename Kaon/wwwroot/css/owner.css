@@ -1546,3 +1546,10 @@ form:has(.adm-form) { max-width: 640px; }
     .share-qr { display: flex; flex-direction: column; align-items: center; justify-self: center; width: 100%; }
     .share-qr img { margin: 0 auto; }
 }
+
+/* Dish photo placeholder: always light, never a dark or broken box */
+.dish-img, .cl-img { background: #fdf1de; }
+.dish-ph { background: linear-gradient(135deg, #fff6e8, #fde9cc); }
+.dish-ph svg { opacity: .8; }
+.cl-img { position: relative; }
+.cl-img .dish-ph svg { width: 28px; height: 28px; }

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -243,6 +244,27 @@ app.UseRouting();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Owner-uploaded dish photos. They are added while the app is running, so the build-time static assets
+// (MapStaticAssets) do not know about them. Serve them from their own folder. On a real server the folder
+// is outside wwwroot (Kaon:DataDir, or App_Data), so a new deployment does not wipe them.
+{
+    var dataDir = builder.Configuration["Kaon:DataDir"];
+    var uploads = !string.IsNullOrWhiteSpace(dataDir)
+        ? Path.Combine(dataDir, "menu-uploads")
+        : app.Environment.IsDevelopment()
+            ? Path.Combine(app.Environment.WebRootPath, "img", "menu", "uploads")
+            : Path.Combine(app.Environment.ContentRootPath, "App_Data", "menu-uploads");
+    Directory.CreateDirectory(uploads);
+    MenuImageStorage.Root = uploads;
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(uploads),
+        RequestPath = "/img/menu/uploads",
+    });
+    // photos saved by older versions are still inside wwwroot
+    app.UseStaticFiles();
+}
 
 app.MapStaticAssets();
 
