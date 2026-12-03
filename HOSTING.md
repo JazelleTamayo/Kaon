@@ -40,5 +40,5 @@ Until SMTP is set, no automatic emails are sent. Invite and reset links still ap
 
 ## 6. Known limits
 - SQLite on one instance is fine for a pilot; use Azure SQL for many carinderias.
-- Dish photos that owners upload are stored in `wwwroot/img/menu/uploads` and are lost on a new deployment (Azure Blob storage would fix it). The built-in sample dishes use images that ship with the app, so they always show.
+- Dish photos that owners upload are stored in `Kaon__DataDir/menu-uploads` (or `App_Data/menu-uploads` when no data folder is set), outside wwwroot, and are served by the app itself. The built-in sample dishes use images that ship with the app, so they always show.
 - Back up `/home/data/kaon.db` regularly.
